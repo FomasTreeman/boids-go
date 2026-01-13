@@ -18,7 +18,8 @@ go.work
 main
 
 # WebAssembly output
-*.wasm
+# *.wasm  # Commented out - we need to commit boids.wasm for Vercel deployment
 
 # Dependency directories (remove the comment below to include it)
 # vendor/
+.vercel
