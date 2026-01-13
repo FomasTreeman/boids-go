@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>BOIDS Simulator - WebAssembly</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #222;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        canvas {
+            border: 1px solid #555;
+            background: black;
+        }
+        .controls {
+            margin: 10px 0;
+        }
+        button {
+            background: #444;
+            color: white;
+            border: 1px solid #666;
+            padding: 8px 16px;
+            cursor: pointer;
+            margin: 0 5px;
+        }
+        button:hover {
+            background: #555;
+        }
+        .loading {
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <h1>BOIDS Simulator</h1>
+    <div class="controls">
+        <button onclick="togglePause()">Pause/Resume</button>
+        <span class="loading" id="status">Loading WebAssembly...</span>
+    </div>
+    <div id="gameContainer"></div>
+
+    <script src="wasm_exec.js"></script>
+    <script>
+        let wasmInstance = null;
+        let isPaused = false;
+        
+        function togglePause() {
+            isPaused = !isPaused;
+            // Note: This would need additional implementation in Go to work
+            console.log(isPaused ? "Paused" : "Resumed");
+        }
+
+        async function loadWasm() {
+            const go = new Go();
+            
+            try {
+                const result = await WebAssembly.instantiateStreaming(fetch("boids.wasm"), go.importObject);
+                wasmInstance = result.instance;
+                
+                document.getElementById('status').textContent = 'WebAssembly loaded successfully!';
+                
+                go.run(wasmInstance);
+            } catch (err) {
+                console.error('Failed to load WebAssembly:', err);
+                document.getElementById('status').textContent = 'Failed to load WebAssembly: ' + err.message;
+            }
+        }
+
+        // Load WASM when page loads
+        loadWasm();
+    </script>
+</body>
+</html>
